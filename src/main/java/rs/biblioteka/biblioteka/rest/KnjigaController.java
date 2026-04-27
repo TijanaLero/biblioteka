@@ -1,5 +1,6 @@
 package rs.biblioteka.biblioteka.rest;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,17 +24,17 @@ public class KnjigaController {
     }
 
     @GetMapping
-    public List<Knjiga> getKnjige(){
-        return knjige;
+    public ResponseEntity<List<Knjiga>> getKnjige(){
+        return ResponseEntity.status(200).body(knjige);
     }
 
     @GetMapping("/{id}")
-    public Knjiga getKnjiga(@PathVariable int id){
+    public ResponseEntity<Knjiga> getKnjiga(@PathVariable int id){
         for (Knjiga knjiga: knjige){
             if(knjiga.getId()==id)
-                return knjiga;
+                return ResponseEntity.status(200).body(knjiga);
         }
-        throw new RuntimeException("Ne postoji knjiga sa zadatim id-jem: "+id);
+        return ResponseEntity.status(404).build();
     }
 
 }
