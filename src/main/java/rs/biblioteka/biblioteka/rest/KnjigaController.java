@@ -81,4 +81,15 @@ public class KnjigaController {
 
         return ResponseEntity.status(404).build();
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteKnjiga(@PathVariable int id){
+        for (Knjiga k : knjige){
+            if (k.getId() == id){
+                knjige.remove(k);
+                return ResponseEntity.status(204).build();
+            }
+        }
+        return ResponseEntity.status(404).build();
+    }
 }
