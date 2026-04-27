@@ -54,4 +54,31 @@ public class KnjigaController {
         knjige.add(novaKnjiga);
         return ResponseEntity.status(201).body(novaKnjiga);
     }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Knjiga> updateKnjiga(@PathVariable int id, @RequestBody Knjiga knjiga) {
+
+        for (Knjiga k : knjige) {
+            if (k.getId() == id) {
+
+                if (knjiga.getNaslov() != null)
+                    k.setNaslov(knjiga.getNaslov());
+
+                if (knjiga.getAutor() != null)
+                    k.setAutor(knjiga.getAutor());
+
+                if (knjiga.getZanr() != null)
+                    k.setZanr(knjiga.getZanr());
+
+                if (knjiga.getUkupnaKolicina() != null && knjiga.getUkupnaKolicina() > 0) {
+                    k.setUkupnaKolicina(knjiga.getUkupnaKolicina());
+                    k.setDostupnaKolicina(knjiga.getUkupnaKolicina());
+                }
+
+                return ResponseEntity.ok(k);
+            }
+        }
+
+        return ResponseEntity.status(404).build();
+    }
 }
