@@ -1,10 +1,7 @@
 package rs.biblioteka.biblioteka.rest;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import rs.biblioteka.biblioteka.model.Knjiga;
 
 import java.util.ArrayList;
@@ -37,4 +34,24 @@ public class KnjigaController {
         return ResponseEntity.status(404).build();
     }
 
+    @PostMapping
+    public ResponseEntity<Knjiga> addKnjiga(@RequestBody Knjiga knjiga){
+
+        if (knjiga.getUkupnaKolicina()<=0 || knjiga.getIsbn() == null || knjiga.getIsbn().isEmpty())
+            return ResponseEntity.status(400).build();
+
+        int noviId = knjige.size()+1;
+        Knjiga novaKnjiga = new Knjiga();
+        novaKnjiga.setId(noviId);
+        novaKnjiga.setAutor(knjiga.getAutor());
+        novaKnjiga.setIsbn(knjiga.getIsbn());
+        novaKnjiga.setNaslov(knjiga.getNaslov());
+        novaKnjiga.setZanr(knjiga.getZanr());
+        novaKnjiga.setUkupnaKolicina(knjiga.getUkupnaKolicina());
+        novaKnjiga.setGodinaIzdanja(knjiga.getGodinaIzdanja());
+        novaKnjiga.setDostupnaKolicina(knjiga.getUkupnaKolicina());
+
+        knjige.add(novaKnjiga);
+        return ResponseEntity.status(201).body(novaKnjiga);
+    }
 }
