@@ -10,6 +10,7 @@ import rs.biblioteka.biblioteka.dto.AzurirajKnjiguCmd;
 import rs.biblioteka.biblioteka.dto.KnjigaInfo;
 import rs.biblioteka.biblioteka.dto.KnjigaResult;
 import rs.biblioteka.biblioteka.dto.KreirajKnjiguCmd;
+import rs.biblioteka.biblioteka.exception.BusinessException;
 import rs.biblioteka.biblioteka.model.Knjiga;
 
 import java.util.ArrayList;
@@ -45,7 +46,7 @@ public class KnjigaService {
         Knjiga knjiga = knjigaData.getById(id);
 
         if (knjiga == null)
-            return null;
+            throw new BusinessException(404, "Knjiga nije pronađena");
 
         KnjigaInfo dto = new KnjigaInfo();
 
@@ -63,9 +64,10 @@ public class KnjigaService {
 
     public KnjigaInfo addKnjiga(KreirajKnjiguCmd cmd){
 
-        if (cmd.getUkupnaKolicina() == null || cmd.getUkupnaKolicina() <= 0
-                || cmd.getIsbn() == null || cmd.getIsbn().isEmpty())
-            return null;
+        if (cmd.getUkupnaKolicina() == null || cmd.getUkupnaKolicina() <= 0)
+            throw new BusinessException(400, "Ukupna kolicina mora biti pozitivna");
+        if (cmd.getIsbn() == null || cmd.getIsbn().isEmpty())
+            throw new BusinessException(400, "ISBN ne sme biti prazan");
 
         int noviId = knjigaData.getAll().size() + 1;
 
@@ -94,38 +96,43 @@ public class KnjigaService {
         return info;
     }
 
-    public Knjiga updateKnjiga(int id, AzurirajKnjiguCmd cmd){
+    public KnjigaInfo updateKnjiga(int id, AzurirajKnjiguCmd cmd){
 
         Knjiga knjiga = knjigaData.getById(id);
 
         if (knjiga == null)
-            return null;
+            throw new BusinessException(404, "Knjiga nije pronađena");
+
+        KnjigaInfo info = new KnjigaInfo();
+
+        info.setId(id);
+        info.setIsbn(knjiga.getIsbn());
 
         if (cmd.getNaslov() != null)
-            knjiga.setNaslov(cmd.getNaslov());
+            info.setNaslov(cmd.getNaslov());
 
         if (cmd.getAutor() != null)
-            knjiga.setAutor(cmd.getAutor());
+            info.setAutor(cmd.getAutor());
 
         if (cmd.getZanr() != null)
-            knjiga.setZanr(cmd.getZanr());
+            info.setZanr(cmd.getZanr());
 
         if (cmd.getGodinaIzdanja() != null)
-            knjiga.setGodinaIzdanja(cmd.getGodinaIzdanja());
+            info.setGodinaIzdanja(cmd.getGodinaIzdanja());
 
         if (cmd.getUkupnaKolicina() != null && cmd.getUkupnaKolicina() > 0) {
-            knjiga.setUkupnaKolicina(cmd.getUkupnaKolicina());
-            knjiga.setDostupnaKolicina(cmd.getUkupnaKolicina());
+            info.setUkupnaKolicina(cmd.getUkupnaKolicina());
+            info.setDostupnaKolicina(cmd.getUkupnaKolicina());
         }
 
-        return knjiga;
+        return info;
     }
 
     public Knjiga deleteKnjiga(int id){
         Knjiga postojeca = knjigaData.getById(id);
 
         if (postojeca == null)
-            return null;
+            throw new BusinessException(404, "Knjiga nije pronađena");
 
         knjigaData.remove(id);
         return postojeca;

@@ -1,5 +1,8 @@
 package rs.biblioteka.biblioteka.exception;
 
+import lombok.Getter;
+
+@Getter
 public class BusinessException extends RuntimeException{
 
     private int code;

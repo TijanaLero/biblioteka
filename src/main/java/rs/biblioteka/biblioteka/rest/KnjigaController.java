@@ -1,6 +1,7 @@
 package rs.biblioteka.biblioteka.rest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import rs.biblioteka.biblioteka.dto.AzurirajKnjiguCmd;
@@ -21,39 +22,32 @@ public class KnjigaController {
     private KnjigaService knjigaService;
 
     @GetMapping
-    public ResponseEntity<List<KnjigaResult>> getKnjige(){
-        return ResponseEntity.status(200).body(knjigaService.getKnjige());
+    @ResponseStatus(HttpStatus.OK)
+    public List<KnjigaResult> getKnjige(){
+        return knjigaService.getKnjige();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<KnjigaInfo> getKnjiga(@PathVariable int id){
-        KnjigaInfo knjiga = knjigaService.getKnjiga(id);
-        if (knjiga == null)
-            return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(knjiga);
+    @ResponseStatus(HttpStatus.OK)
+    public KnjigaInfo getKnjiga(@PathVariable int id){
+        return knjigaService.getKnjiga(id);
     }
 
     @PostMapping
-    public ResponseEntity<KnjigaInfo> addKnjiga(@RequestBody KreirajKnjiguCmd cmd){
-        KnjigaInfo nova = knjigaService.addKnjiga(cmd);
-        if (nova == null)
-            return ResponseEntity.status(400).build();
-        return ResponseEntity.status(201).body(nova);
+    @ResponseStatus(HttpStatus.CREATED)
+    public KnjigaInfo addKnjiga(@RequestBody KreirajKnjiguCmd cmd){
+        return knjigaService.addKnjiga(cmd);
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Knjiga> updateKnjiga(@PathVariable int id, @RequestBody AzurirajKnjiguCmd cmd) {
-        Knjiga updated = knjigaService.updateKnjiga(id, cmd);
-        if (updated == null)
-            return ResponseEntity.status(404).build();
-        return ResponseEntity.ok(updated);
+    @ResponseStatus(HttpStatus.OK)
+    public KnjigaInfo updateKnjiga(@PathVariable int id, @RequestBody AzurirajKnjiguCmd cmd) {
+        return knjigaService.updateKnjiga(id, cmd);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteKnjiga(@PathVariable int id){
-        Knjiga deleted = knjigaService.deleteKnjiga(id);
-        if (deleted == null)
-            return ResponseEntity.status(404).build();
-        return ResponseEntity.status(204).build();
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteKnjiga(@PathVariable int id){
+        knjigaService.deleteKnjiga(id);
     }
 }
