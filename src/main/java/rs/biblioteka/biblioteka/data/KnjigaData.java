@@ -36,7 +36,11 @@ public class KnjigaData {
         return knjiga;
     }
 
-    public void remove(int id){
-        knjige.remove(id);
+    public boolean remove(int id){
+        Knjiga knjiga = getById(id);
+        if (knjiga == null) return false;
+
+        knjige.remove(knjiga);
+        return true;
     }
 }
