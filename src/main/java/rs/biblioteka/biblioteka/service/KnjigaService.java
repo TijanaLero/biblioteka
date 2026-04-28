@@ -6,8 +6,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import rs.biblioteka.biblioteka.data.KnjigaData;
+import rs.biblioteka.biblioteka.dto.AzurirajKnjiguCmd;
+import rs.biblioteka.biblioteka.dto.KnjigaInfo;
+import rs.biblioteka.biblioteka.dto.KnjigaResult;
+import rs.biblioteka.biblioteka.dto.KreirajKnjiguCmd;
 import rs.biblioteka.biblioteka.model.Knjiga;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -16,65 +21,101 @@ public class KnjigaService {
     @Autowired
     private KnjigaData knjigaData;
 
-    public List<Knjiga> getKnjige(){
-        return knjigaData.getAll();
+    public List<KnjigaResult> getKnjige(){
+        List<KnjigaResult> result = new ArrayList<>();
+
+        for (Knjiga knjiga : knjigaData.getAll()) {
+
+            KnjigaResult dto = new KnjigaResult();
+
+            dto.setId(knjiga.getId());
+            dto.setNaslov(knjiga.getNaslov());
+            dto.setAutor(knjiga.getAutor());
+            dto.setZanr(knjiga.getZanr());
+            dto.setDostupnaKolicina(knjiga.getDostupnaKolicina());
+
+            result.add(dto);
+        }
+
+        return result;
     }
 
-    public Knjiga getKnjiga(int id){
-        return knjigaData.getById(id);
-    }
+    public KnjigaInfo getKnjiga(int id){
 
-    public Knjiga addKnjiga(Knjiga knjiga){
+        Knjiga knjiga = knjigaData.getById(id);
 
-        if (knjiga.getUkupnaKolicina()<=0 || knjiga.getIsbn() == null || knjiga.getIsbn().isEmpty())
+        if (knjiga == null)
             return null;
 
-        int noviId = getKnjige().size()+1;
+        KnjigaInfo dto = new KnjigaInfo();
+
+        dto.setId(knjiga.getId());
+        dto.setNaslov(knjiga.getNaslov());
+        dto.setAutor(knjiga.getAutor());
+        dto.setIsbn(knjiga.getIsbn());
+        dto.setGodinaIzdanja(knjiga.getGodinaIzdanja());
+        dto.setZanr(knjiga.getZanr());
+        dto.setUkupnaKolicina(knjiga.getUkupnaKolicina());
+        dto.setDostupnaKolicina(knjiga.getDostupnaKolicina());
+
+        return dto;
+    }
+
+    public Knjiga addKnjiga(KreirajKnjiguCmd cmd){
+
+        if (cmd.getUkupnaKolicina() == null || cmd.getUkupnaKolicina() <= 0
+                || cmd.getIsbn() == null || cmd.getIsbn().isEmpty())
+            return null;
+
+        int noviId = knjigaData.getAll().size() + 1;
+
         Knjiga novaKnjiga = new Knjiga();
         novaKnjiga.setId(noviId);
-        novaKnjiga.setAutor(knjiga.getAutor());
-        novaKnjiga.setIsbn(knjiga.getIsbn());
-        novaKnjiga.setNaslov(knjiga.getNaslov());
-        novaKnjiga.setZanr(knjiga.getZanr());
-        novaKnjiga.setUkupnaKolicina(knjiga.getUkupnaKolicina());
-        novaKnjiga.setGodinaIzdanja(knjiga.getGodinaIzdanja());
-        novaKnjiga.setDostupnaKolicina(knjiga.getUkupnaKolicina());
+        novaKnjiga.setAutor(cmd.getAutor());
+        novaKnjiga.setIsbn(cmd.getIsbn());
+        novaKnjiga.setNaslov(cmd.getNaslov());
+        novaKnjiga.setZanr(cmd.getZanr());
+        novaKnjiga.setUkupnaKolicina(cmd.getUkupnaKolicina());
+        novaKnjiga.setGodinaIzdanja(cmd.getGodinaIzdanja());
+        novaKnjiga.setDostupnaKolicina(cmd.getUkupnaKolicina());
 
         return knjigaData.add(novaKnjiga);
     }
 
-    public Knjiga updateKnjiga(int id, Knjiga knjiga){
+    public Knjiga updateKnjiga(int id, AzurirajKnjiguCmd cmd){
 
-        for (Knjiga k : getKnjige()) {
-            if (k.getId() == id) {
+        Knjiga knjiga = knjigaData.getById(id);
 
-                if (knjiga.getNaslov() != null)
-                    k.setNaslov(knjiga.getNaslov());
+        if (knjiga == null)
+            return null;
 
-                if (knjiga.getAutor() != null)
-                    k.setAutor(knjiga.getAutor());
+        if (cmd.getNaslov() != null)
+            knjiga.setNaslov(cmd.getNaslov());
 
-                if (knjiga.getZanr() != null)
-                    k.setZanr(knjiga.getZanr());
+        if (cmd.getAutor() != null)
+            knjiga.setAutor(cmd.getAutor());
 
-                if (knjiga.getUkupnaKolicina() != null && knjiga.getUkupnaKolicina() > 0) {
-                    k.setUkupnaKolicina(knjiga.getUkupnaKolicina());
-                    k.setDostupnaKolicina(knjiga.getUkupnaKolicina());
-                }
+        if (cmd.getZanr() != null)
+            knjiga.setZanr(cmd.getZanr());
 
-                return k;
-            }
+        if (cmd.getGodinaIzdanja() != null)
+            knjiga.setGodinaIzdanja(cmd.getGodinaIzdanja());
+
+        if (cmd.getUkupnaKolicina() != null && cmd.getUkupnaKolicina() > 0) {
+            knjiga.setUkupnaKolicina(cmd.getUkupnaKolicina());
+            knjiga.setDostupnaKolicina(cmd.getUkupnaKolicina());
         }
-        return null;
+
+        return knjiga;
     }
 
     public Knjiga deleteKnjiga(int id){
-        Knjiga postoji = knjigaData.getById(id);
+        Knjiga postojeca = knjigaData.getById(id);
 
-        if (postoji == null)
+        if (postojeca == null)
             return null;
 
         knjigaData.remove(id);
-        return postoji;
+        return postojeca;
     }
 }
