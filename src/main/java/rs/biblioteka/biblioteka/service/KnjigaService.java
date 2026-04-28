@@ -61,7 +61,7 @@ public class KnjigaService {
         return dto;
     }
 
-    public Knjiga addKnjiga(KreirajKnjiguCmd cmd){
+    public KnjigaInfo addKnjiga(KreirajKnjiguCmd cmd){
 
         if (cmd.getUkupnaKolicina() == null || cmd.getUkupnaKolicina() <= 0
                 || cmd.getIsbn() == null || cmd.getIsbn().isEmpty())
@@ -79,7 +79,19 @@ public class KnjigaService {
         novaKnjiga.setGodinaIzdanja(cmd.getGodinaIzdanja());
         novaKnjiga.setDostupnaKolicina(cmd.getUkupnaKolicina());
 
-        return knjigaData.add(novaKnjiga);
+        knjigaData.add(novaKnjiga);
+
+        KnjigaInfo info = new KnjigaInfo();
+        info.setId(noviId);
+        info.setAutor(novaKnjiga.getAutor());
+        info.setIsbn(novaKnjiga.getIsbn());
+        info.setNaslov(novaKnjiga.getNaslov());
+        info.setZanr(novaKnjiga.getZanr());
+        info.setUkupnaKolicina(novaKnjiga.getUkupnaKolicina());
+        info.setGodinaIzdanja(novaKnjiga.getGodinaIzdanja());
+        info.setDostupnaKolicina(novaKnjiga.getUkupnaKolicina());
+
+        return info;
     }
 
     public Knjiga updateKnjiga(int id, AzurirajKnjiguCmd cmd){

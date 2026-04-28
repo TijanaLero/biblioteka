@@ -34,8 +34,8 @@ public class KnjigaController {
     }
 
     @PostMapping
-    public ResponseEntity<Knjiga> addKnjiga(@RequestBody KreirajKnjiguCmd cmd){
-        Knjiga nova = knjigaService.addKnjiga(cmd);
+    public ResponseEntity<KnjigaInfo> addKnjiga(@RequestBody KreirajKnjiguCmd cmd){
+        KnjigaInfo nova = knjigaService.addKnjiga(cmd);
         if (nova == null)
             return ResponseEntity.status(400).build();
         return ResponseEntity.status(201).body(nova);
