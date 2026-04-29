@@ -42,6 +42,7 @@ public class KnjigaService {
 
         knjigaPP.ukupnaKolPozitivna(cmd);
         knjigaPP.daLiJeIsbnPrazan(cmd);
+        knjigaPP.daLiIsbnPostoji(cmd.getIsbn(), knjigaData.getAll());
 
         int noviId = knjigaData.getAll().size() + 1;
 
