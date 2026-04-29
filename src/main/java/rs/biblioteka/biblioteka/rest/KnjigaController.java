@@ -1,5 +1,6 @@
 package rs.biblioteka.biblioteka.rest;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,13 +36,13 @@ public class KnjigaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public KnjigaInfo addKnjiga(@RequestBody KreirajKnjiguCmd cmd){
+    public KnjigaInfo addKnjiga(@RequestBody @Valid KreirajKnjiguCmd cmd){
         return knjigaService.addKnjiga(cmd);
     }
 
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public KnjigaInfo updateKnjiga(@PathVariable int id, @RequestBody AzurirajKnjiguCmd cmd) {
+    public KnjigaInfo updateKnjiga(@PathVariable int id, @RequestBody @Valid AzurirajKnjiguCmd cmd) {
         return knjigaService.updateKnjiga(id, cmd);
     }
 
