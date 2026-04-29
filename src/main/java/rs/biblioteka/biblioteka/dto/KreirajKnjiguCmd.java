@@ -7,17 +7,17 @@ import lombok.Data;
 public class KreirajKnjiguCmd {
 
     @NotBlank(message = "Naslov ne smije biti prazan!")
-    @Max(value = 200, message = "Naslov ne smije biti duzi od 200 karaktera")
+    @Size(max = 200, message = "Naslov ne smije biti duzi od 200 karaktera")
     private String naslov;
 
     @NotBlank(message = "Autor ne smije biti prazan!")
-    @Max(value = 150, message = "message = Ime autora ne smije biti duze od 150 karaktera")
+    @Size(max = 150, message = "message = Ime autora ne smije biti duze od 150 karaktera")
     private String autor;
 
     @NotBlank(message = "ISBN ne smije biti prazan!")
     private String isbn;
 
-    @NotBlank(message = "Godina izdanja ne smije biti prazna!")
+    @NotNull(message = "Godina izdanja ne smije biti prazna!")
     private Integer godinaIzdanja;
 
     @NotBlank(message = "Zanr ne smije biti prazan!")
