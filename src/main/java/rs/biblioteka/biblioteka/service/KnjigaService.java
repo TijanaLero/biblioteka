@@ -1,5 +1,6 @@
 package rs.biblioteka.biblioteka.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import rs.biblioteka.biblioteka.validation.KnjigaPP;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Service
 public class KnjigaService {
 
@@ -48,6 +50,7 @@ public class KnjigaService {
 
         knjigaData.add(novaKnjiga);
 
+        log.info("Knjiga kreirana sa ID: "+noviId);
         return KnjigaMapper.INSTANCE.toKnjigaInfo(novaKnjiga);
     }
 
@@ -75,6 +78,7 @@ public class KnjigaService {
             info.setDostupnaKolicina(cmd.getUkupnaKolicina());
         }
 
+        log.info("Knjiga sa ID: "+ info.getId()+" azurirana!");
         return info;
     }
 
@@ -82,6 +86,7 @@ public class KnjigaService {
         Knjiga k = knjigaPP.daLiKnjigaPostoji(id,knjigaData.getAll());
 
         knjigaData.remove(id);
+        log.info("Knjiga sa ID: "+ k.getId()+" obrisana!");
         return k;
     }
 }

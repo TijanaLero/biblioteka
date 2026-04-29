@@ -1,5 +1,6 @@
 package rs.biblioteka.biblioteka.advice;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import rs.biblioteka.biblioteka.exception.SystemException;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
@@ -21,6 +23,7 @@ public class ApiExceptionHandler {
                 ex.getMessage(),
                 LocalDateTime.now()
         );
+        log.debug("Greska! ",ex);
         return ResponseEntity.status(ex.getCode()).body(response);
     }
 
@@ -30,6 +33,7 @@ public class ApiExceptionHandler {
                 "Greska na serveru: " + ex.getMessage(),
                 LocalDateTime.now()
         );
+        log.error("SystemException! ", ex);
         return ResponseEntity.status(500).body(response);
     }
 
@@ -44,6 +48,7 @@ public class ApiExceptionHandler {
 
         ApiExceptionResponse response = new ApiExceptionResponse(userFriendlyMessage, LocalDateTime.now());
 
+        log.debug("Greska validacija! ",ex);
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
     }
 
@@ -53,6 +58,7 @@ public class ApiExceptionHandler {
                 "Neocekivana greska: " + ex.getMessage(),
                 LocalDateTime.now()
         );
+        log.error("Neocekivani exception! ", ex);
         return ResponseEntity.status(500).body(response);
     }
 }
