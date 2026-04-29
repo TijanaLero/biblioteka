@@ -13,6 +13,7 @@ import rs.biblioteka.biblioteka.dto.KreirajKnjiguCmd;
 import rs.biblioteka.biblioteka.exception.BusinessException;
 import rs.biblioteka.biblioteka.mapper.KnjigaMapper;
 import rs.biblioteka.biblioteka.model.Knjiga;
+import rs.biblioteka.biblioteka.validation.KnjigaPP;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,26 +24,22 @@ public class KnjigaService {
     @Autowired
     private KnjigaData knjigaData;
 
+    @Autowired
+    private KnjigaPP knjigaPP;
+
     public List<KnjigaResult> getKnjige(){
         return KnjigaMapper.INSTANCE.toKnjigaResultList(knjigaData.getAll());
     }
 
     public KnjigaInfo getKnjiga(int id){
 
-        Knjiga knjiga = knjigaData.getById(id);
-
-        if (knjiga == null)
-            throw new BusinessException(404, "Knjiga nije pronađena");
-
-        return KnjigaMapper.INSTANCE.toKnjigaInfo(knjiga);
+        return KnjigaMapper.INSTANCE.toKnjigaInfo(knjigaPP.daLiKnjigaPostoji(id,knjigaData.getAll()));
     }
 
     public KnjigaInfo addKnjiga(KreirajKnjiguCmd cmd){
 
-        if (cmd.getUkupnaKolicina() == null || cmd.getUkupnaKolicina() <= 0)
-            throw new BusinessException(400, "Ukupna kolicina mora biti pozitivna");
-        if (cmd.getIsbn() == null || cmd.getIsbn().isEmpty())
-            throw new BusinessException(400, "ISBN ne sme biti prazan");
+        knjigaPP.ukupnaKolPozitivna(cmd);
+        knjigaPP.daLiJeIsbnPrazan(cmd);
 
         int noviId = knjigaData.getAll().size() + 1;
 
@@ -56,15 +53,10 @@ public class KnjigaService {
 
     public KnjigaInfo updateKnjiga(int id, AzurirajKnjiguCmd cmd){
 
-        Knjiga knjiga = knjigaData.getById(id);
-
-        if (knjiga == null)
-            throw new BusinessException(404, "Knjiga nije pronađena");
-
         KnjigaInfo info = new KnjigaInfo();
 
         info.setId(id);
-        info.setIsbn(knjiga.getIsbn());
+        info.setIsbn(knjigaPP.daLiKnjigaPostoji(id,knjigaData.getAll()).getIsbn());
 
         if (cmd.getNaslov() != null)
             info.setNaslov(cmd.getNaslov());
@@ -87,12 +79,9 @@ public class KnjigaService {
     }
 
     public Knjiga deleteKnjiga(int id){
-        Knjiga postojeca = knjigaData.getById(id);
-
-        if (postojeca == null)
-            throw new BusinessException(404, "Knjiga nije pronađena");
+        Knjiga k = knjigaPP.daLiKnjigaPostoji(id,knjigaData.getAll());
 
         knjigaData.remove(id);
-        return postojeca;
+        return k;
     }
 }
