@@ -11,6 +11,7 @@ import rs.biblioteka.biblioteka.dto.KnjigaInfo;
 import rs.biblioteka.biblioteka.dto.KnjigaResult;
 import rs.biblioteka.biblioteka.dto.KreirajKnjiguCmd;
 import rs.biblioteka.biblioteka.exception.BusinessException;
+import rs.biblioteka.biblioteka.mapper.KnjigaMapper;
 import rs.biblioteka.biblioteka.model.Knjiga;
 
 import java.util.ArrayList;
@@ -23,22 +24,7 @@ public class KnjigaService {
     private KnjigaData knjigaData;
 
     public List<KnjigaResult> getKnjige(){
-        List<KnjigaResult> result = new ArrayList<>();
-
-        for (Knjiga knjiga : knjigaData.getAll()) {
-
-            KnjigaResult dto = new KnjigaResult();
-
-            dto.setId(knjiga.getId());
-            dto.setNaslov(knjiga.getNaslov());
-            dto.setAutor(knjiga.getAutor());
-            dto.setZanr(knjiga.getZanr());
-            dto.setDostupnaKolicina(knjiga.getDostupnaKolicina());
-
-            result.add(dto);
-        }
-
-        return result;
+        return KnjigaMapper.INSTANCE.toKnjigaResultList(knjigaData.getAll());
     }
 
     public KnjigaInfo getKnjiga(int id){
@@ -48,18 +34,7 @@ public class KnjigaService {
         if (knjiga == null)
             throw new BusinessException(404, "Knjiga nije pronađena");
 
-        KnjigaInfo dto = new KnjigaInfo();
-
-        dto.setId(knjiga.getId());
-        dto.setNaslov(knjiga.getNaslov());
-        dto.setAutor(knjiga.getAutor());
-        dto.setIsbn(knjiga.getIsbn());
-        dto.setGodinaIzdanja(knjiga.getGodinaIzdanja());
-        dto.setZanr(knjiga.getZanr());
-        dto.setUkupnaKolicina(knjiga.getUkupnaKolicina());
-        dto.setDostupnaKolicina(knjiga.getDostupnaKolicina());
-
-        return dto;
+        return KnjigaMapper.INSTANCE.toKnjigaInfo(knjiga);
     }
 
     public KnjigaInfo addKnjiga(KreirajKnjiguCmd cmd){
@@ -71,29 +46,12 @@ public class KnjigaService {
 
         int noviId = knjigaData.getAll().size() + 1;
 
-        Knjiga novaKnjiga = new Knjiga();
-        novaKnjiga.setId(noviId);
-        novaKnjiga.setAutor(cmd.getAutor());
-        novaKnjiga.setIsbn(cmd.getIsbn());
-        novaKnjiga.setNaslov(cmd.getNaslov());
-        novaKnjiga.setZanr(cmd.getZanr());
-        novaKnjiga.setUkupnaKolicina(cmd.getUkupnaKolicina());
-        novaKnjiga.setGodinaIzdanja(cmd.getGodinaIzdanja());
+        Knjiga novaKnjiga = KnjigaMapper.INSTANCE.toKnjiga(cmd,noviId);
         novaKnjiga.setDostupnaKolicina(cmd.getUkupnaKolicina());
 
         knjigaData.add(novaKnjiga);
 
-        KnjigaInfo info = new KnjigaInfo();
-        info.setId(noviId);
-        info.setAutor(novaKnjiga.getAutor());
-        info.setIsbn(novaKnjiga.getIsbn());
-        info.setNaslov(novaKnjiga.getNaslov());
-        info.setZanr(novaKnjiga.getZanr());
-        info.setUkupnaKolicina(novaKnjiga.getUkupnaKolicina());
-        info.setGodinaIzdanja(novaKnjiga.getGodinaIzdanja());
-        info.setDostupnaKolicina(novaKnjiga.getUkupnaKolicina());
-
-        return info;
+        return KnjigaMapper.INSTANCE.toKnjigaInfo(novaKnjiga);
     }
 
     public KnjigaInfo updateKnjiga(int id, AzurirajKnjiguCmd cmd){
