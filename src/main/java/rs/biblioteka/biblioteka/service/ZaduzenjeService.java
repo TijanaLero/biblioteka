@@ -3,15 +3,21 @@ package rs.biblioteka.biblioteka.service;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import rs.biblioteka.biblioteka.data.ClanData;
+import rs.biblioteka.biblioteka.data.KnjigaData;
 import rs.biblioteka.biblioteka.data.ZaduzenjeData;
-import rs.biblioteka.biblioteka.dto.KnjigaInfo;
-import rs.biblioteka.biblioteka.dto.KnjigaResult;
-import rs.biblioteka.biblioteka.dto.ZaduzenjeInfo;
-import rs.biblioteka.biblioteka.dto.ZaduzenjeResult;
+import rs.biblioteka.biblioteka.dto.*;
 import rs.biblioteka.biblioteka.mapper.KnjigaMapper;
 import rs.biblioteka.biblioteka.mapper.ZaduzenjeMapper;
+import rs.biblioteka.biblioteka.model.Knjiga;
+import rs.biblioteka.biblioteka.model.StatusZaduzenja;
+import rs.biblioteka.biblioteka.model.TipClanarine;
+import rs.biblioteka.biblioteka.model.Zaduzenje;
+import rs.biblioteka.biblioteka.validation.ClanPP;
+import rs.biblioteka.biblioteka.validation.KnjigaPP;
 import rs.biblioteka.biblioteka.validation.ZaduzenjePP;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -24,6 +30,18 @@ public class ZaduzenjeService {
     @Autowired
     private ZaduzenjePP zaduzenjePP;
 
+    @Autowired
+    private KnjigaData knjigaData;
+
+    @Autowired
+    private ClanData clanData;
+
+    @Autowired
+    private KnjigaPP knjigaPP;
+
+    @Autowired
+    private ClanPP clanPP;
+
     public List<ZaduzenjeResult> getZaduzenja(){
         return ZaduzenjeMapper.INSTANCE.toZaduzenjeResultList(zaduzenjeData.getAll());
     }
@@ -32,4 +50,34 @@ public class ZaduzenjeService {
 
         return ZaduzenjeMapper.INSTANCE.toZaduzenjeInfo(zaduzenjePP.daLiZaduzenjePostoji(id,zaduzenjeData.getAll()));
     }
+
+    public ZaduzenjeInfo addZaduzenje(KreirajZaduzenjeCmd cmd){
+
+        Knjiga k = knjigaPP.daLiKnjigaPostoji(cmd.getKnjigaId(),knjigaData.getAll());
+
+        clanPP.daLiClanPostoji(cmd.getClanId(),clanData.getAll());
+
+        zaduzenjePP.dovoljnaKolicina(knjigaData.getById(cmd.getKnjigaId()));
+
+        zaduzenjePP.provjeriLimit(clanData.getById(cmd.getClanId()), zaduzenjeData.getAll());
+
+        int noviId = zaduzenjeData.getAll().size() + 1;
+
+        Zaduzenje novoZaduzenje = ZaduzenjeMapper.INSTANCE.toZaduzenje(cmd,noviId);
+
+        k.setDostupnaKolicina(k.getDostupnaKolicina()-1);
+        novoZaduzenje.setDatumZaduzenja(LocalDate.now());
+        if (clanData.getById(cmd.getClanId()).getTipClanarine().equals(TipClanarine.STANDARD)){
+            novoZaduzenje.setRokVracanja(LocalDate.now().plusDays(14));
+        }else{
+            novoZaduzenje.setRokVracanja(LocalDate.now().plusDays(30));
+        }
+        novoZaduzenje.setStatusZaduzenja(StatusZaduzenja.AKTIVNO);
+
+        zaduzenjeData.add(novoZaduzenje);
+
+        log.info("Zaduzenje kreirano sa ID: "+noviId);
+        return ZaduzenjeMapper.INSTANCE.toZaduzenjeInfo(novoZaduzenje);
+    }
+
 }

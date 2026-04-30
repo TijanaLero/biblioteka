@@ -28,4 +28,10 @@ public class ZaduzenjeController {
         return zaduzenjeService.getZaduzenje(id);
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ZaduzenjeInfo addZaduzenje(@RequestBody @Valid KreirajZaduzenjeCmd cmd){
+        return zaduzenjeService.addZaduzenje(cmd);
+    }
+
 }
