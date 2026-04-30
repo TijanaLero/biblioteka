@@ -5,6 +5,8 @@ import org.springframework.stereotype.Component;
 import rs.biblioteka.biblioteka.dto.KreirajKnjiguCmd;
 import rs.biblioteka.biblioteka.exception.BusinessException;
 import rs.biblioteka.biblioteka.model.Knjiga;
+import rs.biblioteka.biblioteka.model.StatusZaduzenja;
+import rs.biblioteka.biblioteka.model.Zaduzenje;
 
 import java.util.List;
 
@@ -41,6 +43,13 @@ public class KnjigaPP {
         if (cmd.getUkupnaKolicina() == null || cmd.getUkupnaKolicina() <= 0) {
             //log.debug("Ukupna kolicina nije pravilno definisana!");
             throw new BusinessException(400, "Ukupna kolicina mora biti pozitivna");
+        }
+    }
+
+    public void knjigaJeZaduzena(Knjiga knjiga, List<Zaduzenje> zaduzenja){
+        for (Zaduzenje zaduzenje: zaduzenja){
+            if(zaduzenje.getKnjigaId() == knjiga.getId() && zaduzenje.getStatusZaduzenja().equals(StatusZaduzenja.AKTIVNO))
+                throw new BusinessException(400, "Nije moguće obrisati knjigu sa aktivnim zaduženjima");
         }
     }
 }

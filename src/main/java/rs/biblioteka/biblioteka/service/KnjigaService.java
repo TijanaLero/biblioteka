@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import rs.biblioteka.biblioteka.data.KnjigaData;
+import rs.biblioteka.biblioteka.data.ZaduzenjeData;
 import rs.biblioteka.biblioteka.dto.AzurirajKnjiguCmd;
 import rs.biblioteka.biblioteka.dto.KnjigaInfo;
 import rs.biblioteka.biblioteka.dto.KnjigaResult;
@@ -28,6 +29,9 @@ public class KnjigaService {
 
     @Autowired
     private KnjigaPP knjigaPP;
+
+    @Autowired
+    private ZaduzenjeData zaduzenjeData;
 
     public List<KnjigaResult> getKnjige(){
         return KnjigaMapper.INSTANCE.toKnjigaResultList(knjigaData.getAll());
@@ -85,6 +89,8 @@ public class KnjigaService {
 
     public Knjiga deleteKnjiga(int id){
         Knjiga k = knjigaPP.daLiKnjigaPostoji(id,knjigaData.getAll());
+
+        knjigaPP.knjigaJeZaduzena(k,zaduzenjeData.getAll());
 
         knjigaData.remove(id);
         log.info("Knjiga sa ID: "+ k.getId()+" obrisana!");

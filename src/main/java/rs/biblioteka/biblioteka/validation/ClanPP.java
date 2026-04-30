@@ -4,7 +4,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import rs.biblioteka.biblioteka.exception.BusinessException;
 import rs.biblioteka.biblioteka.model.Clan;
-import rs.biblioteka.biblioteka.model.Knjiga;
+import rs.biblioteka.biblioteka.model.StatusZaduzenja;
+import rs.biblioteka.biblioteka.model.Zaduzenje;
 
 import java.util.List;
 
@@ -28,5 +29,12 @@ public class ClanPP {
         }
         log.debug("Clan ne postoji!");
         throw new BusinessException(404, "Clan nije pronadjen");
+    }
+
+    public void clanImaZaduzenje(Clan clan, List<Zaduzenje> zaduzenja){
+        for (Zaduzenje zaduzenje: zaduzenja){
+            if(zaduzenje.getClanId() == clan.getId() && zaduzenje.getStatusZaduzenja().equals(StatusZaduzenja.AKTIVNO))
+                throw new BusinessException(400, "Nije moguće obrisati člana sa aktivnim zaduženjima");
+        }
     }
 }

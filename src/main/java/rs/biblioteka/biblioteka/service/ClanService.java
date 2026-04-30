@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import rs.biblioteka.biblioteka.data.ClanData;
+import rs.biblioteka.biblioteka.data.ZaduzenjeData;
 import rs.biblioteka.biblioteka.dto.*;
 import rs.biblioteka.biblioteka.mapper.ClanMapper;
 import rs.biblioteka.biblioteka.mapper.KnjigaMapper;
@@ -24,6 +25,9 @@ public class ClanService {
 
     @Autowired
     private ClanPP clanPP;
+
+    @Autowired
+    private ZaduzenjeData zaduzenjeData;
 
     public List<ClanResult> getClanovi(){
         return ClanMapper.INSTANCE.toClanResultList(clanData.getAll());
@@ -57,6 +61,8 @@ public class ClanService {
 
     public Clan deleteClan(int id){
         Clan c = clanPP.daLiClanPostoji(id,clanData.getAll());
+
+        clanPP.clanImaZaduzenje(c,zaduzenjeData.getAll());
 
         clanData.remove(id);
         log.info("Clan sa ID: "+ c.getId()+" obrisan!");
