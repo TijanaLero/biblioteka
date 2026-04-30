@@ -34,4 +34,9 @@ public class ZaduzenjeController {
         return zaduzenjeService.addZaduzenje(cmd);
     }
 
+    @PatchMapping("/{id}/vrati")
+    @ResponseStatus(HttpStatus.OK)
+    public ZaduzenjeInfo updateZaduzenje(@PathVariable int id) {
+        return zaduzenjeService.updateZaduzenje(id);
+    }
 }

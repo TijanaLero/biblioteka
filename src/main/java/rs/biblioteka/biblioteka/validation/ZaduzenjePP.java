@@ -45,4 +45,9 @@ public class ZaduzenjePP {
             if (brojac >= 5) throw new BusinessException(400,"Član je dostigao limit zaduženja");
         }
     }
+
+    public void daLijeStatusVraceno(Zaduzenje zaduzenje){
+        if (zaduzenje.getStatusZaduzenja().equals(StatusZaduzenja.VRACENO))
+            throw new BusinessException(400,"Knjiga je vec vracena");
+    }
 }

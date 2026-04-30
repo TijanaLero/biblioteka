@@ -7,12 +7,8 @@ import rs.biblioteka.biblioteka.data.ClanData;
 import rs.biblioteka.biblioteka.data.KnjigaData;
 import rs.biblioteka.biblioteka.data.ZaduzenjeData;
 import rs.biblioteka.biblioteka.dto.*;
-import rs.biblioteka.biblioteka.mapper.KnjigaMapper;
 import rs.biblioteka.biblioteka.mapper.ZaduzenjeMapper;
-import rs.biblioteka.biblioteka.model.Knjiga;
-import rs.biblioteka.biblioteka.model.StatusZaduzenja;
-import rs.biblioteka.biblioteka.model.TipClanarine;
-import rs.biblioteka.biblioteka.model.Zaduzenje;
+import rs.biblioteka.biblioteka.model.*;
 import rs.biblioteka.biblioteka.validation.ClanPP;
 import rs.biblioteka.biblioteka.validation.KnjigaPP;
 import rs.biblioteka.biblioteka.validation.ZaduzenjePP;
@@ -80,4 +76,18 @@ public class ZaduzenjeService {
         return ZaduzenjeMapper.INSTANCE.toZaduzenjeInfo(novoZaduzenje);
     }
 
+    public ZaduzenjeInfo updateZaduzenje(int id){
+
+        Zaduzenje zaduzenje = zaduzenjePP.daLiZaduzenjePostoji(id,zaduzenjeData.getAll());
+
+        zaduzenjePP.daLijeStatusVraceno(zaduzenje);
+
+        zaduzenje.setDatumVracanja(LocalDate.now());
+        zaduzenje.setStatusZaduzenja(StatusZaduzenja.VRACENO);
+        Knjiga k = knjigaData.getById(zaduzenjeData.getById(id).getKnjigaId());
+        k.setDostupnaKolicina(k.getDostupnaKolicina()+1);
+
+        log.info("Zaduzenje sa ID: "+ id+" azurirano!");
+        return ZaduzenjeMapper.INSTANCE.toZaduzenjeInfo(zaduzenje);
+    }
 }
