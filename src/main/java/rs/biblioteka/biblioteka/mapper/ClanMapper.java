@@ -1,6 +1,7 @@
 package rs.biblioteka.biblioteka.mapper;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
 import org.mapstruct.factory.Mappers;
 import rs.biblioteka.biblioteka.dto.AzurirajClanaCmd;
 import rs.biblioteka.biblioteka.dto.ClanInfo;
@@ -24,5 +25,5 @@ public interface ClanMapper {
 
     List<ClanResult> toClanResultList(List<Clan> clanList);
 
-    ClanInfo toInfo(int id, AzurirajClanaCmd cmd, LocalDate datumUclanjenja);
+    Clan updateClanFromCmd(AzurirajClanaCmd cmd, @MappingTarget Clan clan);
 }

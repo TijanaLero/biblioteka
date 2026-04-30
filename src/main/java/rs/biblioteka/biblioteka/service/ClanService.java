@@ -50,8 +50,9 @@ public class ClanService {
 
     public ClanInfo updateClan(int id, AzurirajClanaCmd cmd){
 
+        Clan clan = ClanMapper.INSTANCE.updateClanFromCmd(cmd, clanPP.daLiClanPostoji(id,clanData.getAll()));
         log.info("Clan sa ID: "+ id+" azuriran!");
-        return ClanMapper.INSTANCE.toInfo(id,cmd, clanData.getById(id).getDatumUclanjenja());
+        return ClanMapper.INSTANCE.toClanInfo(clan);
     }
 
     public Clan deleteClan(int id){
