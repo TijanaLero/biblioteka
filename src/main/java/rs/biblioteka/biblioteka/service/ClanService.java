@@ -4,13 +4,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import rs.biblioteka.biblioteka.data.ClanData;
-import rs.biblioteka.biblioteka.dto.*;
+import rs.biblioteka.biblioteka.dto.AzurirajClanaCmd;
+import rs.biblioteka.biblioteka.dto.ClanInfo;
+import rs.biblioteka.biblioteka.dto.ClanResult;
+import rs.biblioteka.biblioteka.dto.KreirajClanaCmd;
 import rs.biblioteka.biblioteka.mapper.ClanMapper;
-import rs.biblioteka.biblioteka.mapper.KnjigaMapper;
 import rs.biblioteka.biblioteka.model.Clan;
-import rs.biblioteka.biblioteka.model.Knjiga;
 import rs.biblioteka.biblioteka.validation.ClanPP;
-import rs.biblioteka.biblioteka.validation.KnjigaPP;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -31,7 +31,10 @@ public class ClanService {
 
     public ClanInfo getClan(int id){
 
-        return ClanMapper.INSTANCE.toClanInfo(clanPP.daLiClanPostoji(id,clanData.getAll()));
+        Clan clan = clanData.getById(id);
+        clanPP.daLiClanPostoji(clan);
+
+        return ClanMapper.INSTANCE.toClanInfo(clan);
     }
 
     public ClanInfo addClan(KreirajClanaCmd cmd){
@@ -50,16 +53,19 @@ public class ClanService {
 
     public ClanInfo updateClan(int id, AzurirajClanaCmd cmd){
 
-        Clan clan = ClanMapper.INSTANCE.updateClanFromCmd(cmd, clanPP.daLiClanPostoji(id,clanData.getAll()));
+        Clan clan = clanData.getById(id);
+        clanPP.daLiClanPostoji(clan);
+
+        Clan noviClan = ClanMapper.INSTANCE.updateClanFromCmd(cmd,clan);
         log.info("Clan sa ID: "+ id+" azuriran!");
-        return ClanMapper.INSTANCE.toClanInfo(clan);
+        return ClanMapper.INSTANCE.toClanInfo(noviClan);
     }
 
-    public Clan deleteClan(int id){
-        Clan c = clanPP.daLiClanPostoji(id,clanData.getAll());
+    public void deleteClan(int id){
+        Clan clan = clanData.getById(id);
+        clanPP.daLiClanPostoji(clan);
 
         clanData.remove(id);
-        log.info("Clan sa ID: "+ c.getId()+" obrisan!");
-        return c;
+        log.info("Clan sa ID: "+ clan.getId()+" obrisan!");
     }
 }
