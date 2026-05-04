@@ -6,8 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import rs.biblioteka.biblioteka.dto.KnjigaInfo;
 import rs.biblioteka.biblioteka.dto.KnjigaResult;
+import rs.biblioteka.biblioteka.dto.KreirajKnjiguCmd;
 import rs.biblioteka.biblioteka.exception.BusinessException;
 import rs.biblioteka.biblioteka.service.KnjigaService;
+
+import java.util.List;
 
 @SpringBootTest
 public class KnjigaServiceTest {
@@ -52,5 +55,34 @@ public class KnjigaServiceTest {
     @Test
     void kreirajKnjigu_uspesnoKreirana(){
 
+        List<KnjigaResult> knjige = knjigaService.getKnjige();
+
+        KreirajKnjiguCmd cmd = new KreirajKnjiguCmd("naslov","autor","isbn",2002,"zanr",5);
+        KnjigaInfo info = knjigaService.addKnjiga(cmd);
+
+        Assertions.assertNotNull(info);
+
+        //provjera id
+        Assertions.assertEquals(knjige.size()+1,info.getId());
+
+        //mapirana polja
+        Assertions.assertEquals("autor",info.getAutor());
+        Assertions.assertEquals("naslov",info.getNaslov());
+        Assertions.assertEquals("zanr",info.getZanr());
+        Assertions.assertEquals(5,info.getDostupnaKolicina());
+        Assertions.assertEquals(5,info.getUkupnaKolicina());
+        Assertions.assertEquals(2002,info.getGodinaIzdanja());
+        Assertions.assertEquals("isbn",info.getIsbn());
+    }
+
+    @Test
+    void kreirajKnjigu_bacaExceptionZaDuplikatIsbn(){
+
+        KreirajKnjiguCmd cmd = new KreirajKnjiguCmd("naslov","autor","rtjjg5",2002,"zanr",5);
+
+        BusinessException ex = Assertions.assertThrows(BusinessException.class, () -> knjigaService.addKnjiga(cmd));
+
+        Assertions.assertEquals(400, ex.getCode());
+        Assertions.assertEquals("ISBN već postoji", ex.getMessage());
     }
 }

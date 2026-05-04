@@ -1,8 +1,10 @@
 package rs.biblioteka.biblioteka.dto;
 
 import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@AllArgsConstructor
 @Data
 public class KreirajKnjiguCmd {
 
