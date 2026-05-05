@@ -1,7 +1,9 @@
 package rs.biblioteka.biblioteka.dto;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
+@AllArgsConstructor
 @Data
 public class KnjigaInfo {
 
@@ -20,4 +22,8 @@ public class KnjigaInfo {
     private Integer ukupnaKolicina;
 
     private Integer dostupnaKolicina;
+
+    public KnjigaInfo() {
+
+    }
 }
