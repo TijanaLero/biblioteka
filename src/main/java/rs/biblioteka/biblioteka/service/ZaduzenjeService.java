@@ -6,7 +6,9 @@ import org.springframework.stereotype.Service;
 import rs.biblioteka.biblioteka.data.ClanData;
 import rs.biblioteka.biblioteka.data.KnjigaData;
 import rs.biblioteka.biblioteka.data.ZaduzenjeData;
-import rs.biblioteka.biblioteka.dto.*;
+import rs.biblioteka.biblioteka.dto.KreirajZaduzenjeCmd;
+import rs.biblioteka.biblioteka.dto.ZaduzenjeInfo;
+import rs.biblioteka.biblioteka.dto.ZaduzenjeResult;
 import rs.biblioteka.biblioteka.mapper.ZaduzenjeMapper;
 import rs.biblioteka.biblioteka.model.*;
 import rs.biblioteka.biblioteka.validation.ClanPP;
@@ -51,7 +53,8 @@ public class ZaduzenjeService {
 
         Knjiga k = knjigaPP.daLiKnjigaPostoji(cmd.getKnjigaId(),knjigaData.getAll());
 
-        clanPP.daLiClanPostoji(cmd.getClanId(),clanData.getAll());
+        Clan clan = clanData.getById(cmd.getClanId());
+        clanPP.daLiClanPostoji(clan);
 
         zaduzenjePP.dovoljnaKolicina(knjigaData.getById(cmd.getKnjigaId()));
 
