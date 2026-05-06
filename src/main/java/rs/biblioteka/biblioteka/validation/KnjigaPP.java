@@ -23,13 +23,11 @@ public class KnjigaPP {
         }
     }
 
-    public Knjiga daLiKnjigaPostoji(int id, List<Knjiga> knjige){
-        for (Knjiga knjiga : knjige){
-            if(knjiga.getId()==id)
-                return knjiga;
+    public void daLiKnjigaPostoji(Knjiga knjiga){
+        if (knjiga == null){
+            log.debug("Knjiga ne postoji!");
+            throw new BusinessException(404, "Knjiga nije pronađena");
         }
-        log.debug("Knjiga ne postoji!");
-        throw new BusinessException(404, "Knjiga nije pronađena");
     }
 
     public void daLiJeIsbnPrazan(KreirajKnjiguCmd cmd){

@@ -42,13 +42,14 @@ public class KnjigaPPTest {
     @Test
     void daLiKnjigaPostoji_neBacaException() {
 
-        Assertions.assertDoesNotThrow(() -> knjigaPP.daLiKnjigaPostoji(1, knjige));
+        Knjiga k = new Knjiga(1, "naslov1", "autor1", "isbn-1", 2000, "zanr1", 5, 5);
+        Assertions.assertDoesNotThrow(() -> knjigaPP.daLiKnjigaPostoji(k));
     }
 
     @Test
     void daLiKnjigaPostoji_bacaException() {
 
-        var ex = Assertions.assertThrows(BusinessException.class, () -> knjigaPP.daLiKnjigaPostoji(5, knjige));
+        var ex = Assertions.assertThrows(BusinessException.class, () -> knjigaPP.daLiKnjigaPostoji(null));
 
         assertEquals(404, ex.getCode());
         assertEquals("Knjiga nije pronađena", ex.getMessage());

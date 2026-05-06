@@ -46,12 +46,16 @@ public class ZaduzenjeService {
 
     public ZaduzenjeInfo getZaduzenje(int id){
 
-        return ZaduzenjeMapper.INSTANCE.toZaduzenjeInfo(zaduzenjePP.daLiZaduzenjePostoji(id,zaduzenjeData.getAll()));
+        Zaduzenje zaduzenje = zaduzenjeData.getById(id);
+        zaduzenjePP.daLiZaduzenjePostoji(zaduzenje);
+
+        return ZaduzenjeMapper.INSTANCE.toZaduzenjeInfo(zaduzenje);
     }
 
     public ZaduzenjeInfo addZaduzenje(KreirajZaduzenjeCmd cmd){
 
-        Knjiga k = knjigaPP.daLiKnjigaPostoji(cmd.getKnjigaId(),knjigaData.getAll());
+        Knjiga k = knjigaData.getById(cmd.getKnjigaId());
+        knjigaPP.daLiKnjigaPostoji(k);
 
         Clan clan = clanData.getById(cmd.getClanId());
         clanPP.daLiClanPostoji(clan);
@@ -81,7 +85,8 @@ public class ZaduzenjeService {
 
     public ZaduzenjeInfo updateZaduzenje(int id){
 
-        Zaduzenje zaduzenje = zaduzenjePP.daLiZaduzenjePostoji(id,zaduzenjeData.getAll());
+        Zaduzenje zaduzenje = zaduzenjeData.getById(id);
+        zaduzenjePP.daLiZaduzenjePostoji(zaduzenje);
 
         zaduzenjePP.daLijeStatusVraceno(zaduzenje);
 

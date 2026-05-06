@@ -11,13 +11,11 @@ import java.util.List;
 @Component
 public class ZaduzenjePP {
 
-    public Zaduzenje daLiZaduzenjePostoji(int id, List<Zaduzenje> zaduzenja){
-        for (Zaduzenje zaduzenje: zaduzenja){
-            if(zaduzenje.getId()==id)
-                return zaduzenje;
+    public void daLiZaduzenjePostoji(Zaduzenje zaduzenje){
+        if (zaduzenje==null){
+            log.debug("Zaduzenje ne postoji!");
+            throw new BusinessException(404, "Zaduzenje nije pronadjeno");
         }
-        log.debug("Zaduzenje ne postoji!");
-        throw new BusinessException(404, "Zaduzenje nije pronadjeno");
     }
 
     public void dovoljnaKolicina(Knjiga knjiga){

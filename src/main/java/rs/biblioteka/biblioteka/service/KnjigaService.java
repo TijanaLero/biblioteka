@@ -2,22 +2,17 @@ package rs.biblioteka.biblioteka.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
 import rs.biblioteka.biblioteka.data.KnjigaData;
 import rs.biblioteka.biblioteka.data.ZaduzenjeData;
 import rs.biblioteka.biblioteka.dto.AzurirajKnjiguCmd;
 import rs.biblioteka.biblioteka.dto.KnjigaInfo;
 import rs.biblioteka.biblioteka.dto.KnjigaResult;
 import rs.biblioteka.biblioteka.dto.KreirajKnjiguCmd;
-import rs.biblioteka.biblioteka.exception.BusinessException;
 import rs.biblioteka.biblioteka.mapper.KnjigaMapper;
 import rs.biblioteka.biblioteka.model.Knjiga;
 import rs.biblioteka.biblioteka.validation.KnjigaPP;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -39,7 +34,10 @@ public class KnjigaService {
 
     public KnjigaInfo getKnjiga(int id){
 
-        return KnjigaMapper.INSTANCE.toKnjigaInfo(knjigaPP.daLiKnjigaPostoji(id,knjigaData.getAll()));
+        Knjiga knjiga = knjigaData.getById(id);
+        knjigaPP.daLiKnjigaPostoji(knjiga);
+
+        return KnjigaMapper.INSTANCE.toKnjigaInfo(knjiga);
     }
 
     public KnjigaInfo addKnjiga(KreirajKnjiguCmd cmd){
@@ -64,7 +62,11 @@ public class KnjigaService {
         KnjigaInfo info = new KnjigaInfo();
 
         info.setId(id);
-        info.setIsbn(knjigaPP.daLiKnjigaPostoji(id,knjigaData.getAll()).getIsbn());
+
+        Knjiga k = knjigaData.getById(id);
+        knjigaPP.daLiKnjigaPostoji(k);
+
+        info.setIsbn(k.getIsbn());
 
         if (cmd.getNaslov() != null)
             info.setNaslov(cmd.getNaslov());
@@ -88,7 +90,9 @@ public class KnjigaService {
     }
 
     public Knjiga deleteKnjiga(int id){
-        Knjiga k = knjigaPP.daLiKnjigaPostoji(id,knjigaData.getAll());
+
+        Knjiga k = knjigaData.getById(id);
+        knjigaPP.daLiKnjigaPostoji(k);
 
         knjigaPP.knjigaJeZaduzena(k,zaduzenjeData.getAll());
 
