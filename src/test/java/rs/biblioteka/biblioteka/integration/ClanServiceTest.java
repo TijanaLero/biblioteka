@@ -1,13 +1,16 @@
 package rs.biblioteka.biblioteka.integration;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import rs.biblioteka.biblioteka.data.ClanData;
 import rs.biblioteka.biblioteka.dto.ClanInfo;
 import rs.biblioteka.biblioteka.dto.ClanResult;
 import rs.biblioteka.biblioteka.dto.KreirajClanaCmd;
 import rs.biblioteka.biblioteka.exception.BusinessException;
+import rs.biblioteka.biblioteka.model.Clan;
 import rs.biblioteka.biblioteka.model.TipClanarine;
 import rs.biblioteka.biblioteka.service.ClanService;
 
@@ -19,6 +22,23 @@ public class ClanServiceTest {
 
     @Autowired
     private ClanService clanService;
+
+    @Autowired
+    private ClanData clanData;
+
+    @BeforeEach
+    void setUp() {
+        clanData.getAll().clear();
+
+        clanData.getAll().add(new Clan(1,"Tijana","Lero","tijana.lero@gmail.com",
+                LocalDate.of(2026,3,17), TipClanarine.STANDARD));
+
+        clanData.getAll().add(new Clan(2,"Sara","Radosavljevic","saradosavljevic02@gmail.com",
+                LocalDate.of(2026,4,18), TipClanarine.STANDARD));
+
+        clanData.getAll().add(new Clan(3,"Bojana","Kostic","bojana.kostic07@gmail.com",
+                LocalDate.of(2025,9,22), TipClanarine.PREMIUM));
+    }
 
     @Test
     void getClanovi_vratiSveClanove(){
