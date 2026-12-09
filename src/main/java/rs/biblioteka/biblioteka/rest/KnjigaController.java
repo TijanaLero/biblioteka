@@ -1,10 +1,16 @@
 package rs.biblioteka.biblioteka.rest;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import rs.biblioteka.biblioteka.dto.AzurirajKnjiguCmd;
+import rs.biblioteka.biblioteka.dto.KnjigaInfo;
+import rs.biblioteka.biblioteka.dto.KnjigaResult;
+import rs.biblioteka.biblioteka.dto.KreirajKnjiguCmd;
 import rs.biblioteka.biblioteka.model.Knjiga;
+import rs.biblioteka.biblioteka.service.KnjigaService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,27 +19,36 @@ import java.util.List;
 @RequestMapping("/knjige")
 public class KnjigaController {
 
-    private List<Knjiga> knjige;
-
-    public KnjigaController() {
-        knjige = new ArrayList<>();
-        knjige.add(new Knjiga(1,"Tihi Don","Mihail Solohov","rtjjg5",1975,"istorijski",10,10));
-        knjige.add(new Knjiga(2,"Enciklopedija mrtvih","Danilo Kis","asdco1",1966,"fantastika",20,13));
-        knjige.add(new Knjiga(3,"Doktor Zivago","Boris Pasternak","jkbvf4",1922,"istorijski",7,2));
-    }
+    @Autowired
+    private KnjigaService knjigaService;
 
     @GetMapping
-    public List<Knjiga> getKnjige(){
-        return knjige;
+    @ResponseStatus(HttpStatus.OK)
+    public List<KnjigaResult> getKnjige(){
+        return knjigaService.getKnjige();
     }
 
     @GetMapping("/{id}")
-    public Knjiga getKnjiga(@PathVariable int id){
-        for (Knjiga knjiga: knjige){
-            if(knjiga.getId()==id)
-                return knjiga;
-        }
-        throw new RuntimeException("Ne postoji knjiga sa zadatim id-jem: "+id);
+    @ResponseStatus(HttpStatus.OK)
+    public KnjigaInfo getKnjiga(@PathVariable int id){
+        return knjigaService.getKnjiga(id);
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public KnjigaInfo addKnjiga(@RequestBody @Valid KreirajKnjiguCmd cmd){
+        return knjigaService.addKnjiga(cmd);
+    }
+
+    @PatchMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public KnjigaInfo updateKnjiga(@PathVariable int id, @RequestBody @Valid AzurirajKnjiguCmd cmd) {
+        return knjigaService.updateKnjiga(id, cmd);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteKnjiga(@PathVariable int id){
+        knjigaService.deleteKnjiga(id);
+    }
 }
