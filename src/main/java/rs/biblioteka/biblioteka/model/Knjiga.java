@@ -12,7 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class Knjiga {
 
-    private int id;
+    private Integer id;
 
     private String naslov;
 
@@ -20,11 +20,11 @@ public class Knjiga {
 
     private String isbn;
 
-    private int godinaIzdanja;
+    private Integer godinaIzdanja;
 
     private String zanr;
 
-    private int ukupnaKolicina;
+    private Integer ukupnaKolicina;
 
-    private int dostupnaKolicina;
+    private Integer dostupnaKolicina;
 }
