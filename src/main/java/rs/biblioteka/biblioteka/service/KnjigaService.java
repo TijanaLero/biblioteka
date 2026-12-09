@@ -1,133 +1,103 @@
 package rs.biblioteka.biblioteka.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
 import rs.biblioteka.biblioteka.data.KnjigaData;
+import rs.biblioteka.biblioteka.data.ZaduzenjeData;
 import rs.biblioteka.biblioteka.dto.AzurirajKnjiguCmd;
 import rs.biblioteka.biblioteka.dto.KnjigaInfo;
 import rs.biblioteka.biblioteka.dto.KnjigaResult;
 import rs.biblioteka.biblioteka.dto.KreirajKnjiguCmd;
+import rs.biblioteka.biblioteka.mapper.KnjigaMapper;
 import rs.biblioteka.biblioteka.model.Knjiga;
+import rs.biblioteka.biblioteka.validation.KnjigaPP;
 
-import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Service
 public class KnjigaService {
 
     @Autowired
     private KnjigaData knjigaData;
 
+    @Autowired
+    private KnjigaPP knjigaPP;
+
+    @Autowired
+    private ZaduzenjeData zaduzenjeData;
+
     public List<KnjigaResult> getKnjige(){
-        List<KnjigaResult> result = new ArrayList<>();
-
-        for (Knjiga knjiga : knjigaData.getAll()) {
-
-            KnjigaResult dto = new KnjigaResult();
-
-            dto.setId(knjiga.getId());
-            dto.setNaslov(knjiga.getNaslov());
-            dto.setAutor(knjiga.getAutor());
-            dto.setZanr(knjiga.getZanr());
-            dto.setDostupnaKolicina(knjiga.getDostupnaKolicina());
-
-            result.add(dto);
-        }
-
-        return result;
+        return KnjigaMapper.INSTANCE.toKnjigaResultList(knjigaData.getAll());
     }
 
     public KnjigaInfo getKnjiga(int id){
 
         Knjiga knjiga = knjigaData.getById(id);
+        knjigaPP.daLiKnjigaPostoji(knjiga);
 
-        if (knjiga == null)
-            return null;
-
-        KnjigaInfo dto = new KnjigaInfo();
-
-        dto.setId(knjiga.getId());
-        dto.setNaslov(knjiga.getNaslov());
-        dto.setAutor(knjiga.getAutor());
-        dto.setIsbn(knjiga.getIsbn());
-        dto.setGodinaIzdanja(knjiga.getGodinaIzdanja());
-        dto.setZanr(knjiga.getZanr());
-        dto.setUkupnaKolicina(knjiga.getUkupnaKolicina());
-        dto.setDostupnaKolicina(knjiga.getDostupnaKolicina());
-
-        return dto;
+        return KnjigaMapper.INSTANCE.toKnjigaInfo(knjiga);
     }
 
     public KnjigaInfo addKnjiga(KreirajKnjiguCmd cmd){
 
-        if (cmd.getUkupnaKolicina() == null || cmd.getUkupnaKolicina() <= 0
-                || cmd.getIsbn() == null || cmd.getIsbn().isEmpty())
-            return null;
+        knjigaPP.ukupnaKolPozitivna(cmd);
+        knjigaPP.daLiJeIsbnPrazan(cmd);
+        knjigaPP.daLiIsbnPostoji(cmd.getIsbn(), knjigaData.getAll());
 
         int noviId = knjigaData.getAll().size() + 1;
 
-        Knjiga novaKnjiga = new Knjiga();
-        novaKnjiga.setId(noviId);
-        novaKnjiga.setAutor(cmd.getAutor());
-        novaKnjiga.setIsbn(cmd.getIsbn());
-        novaKnjiga.setNaslov(cmd.getNaslov());
-        novaKnjiga.setZanr(cmd.getZanr());
-        novaKnjiga.setUkupnaKolicina(cmd.getUkupnaKolicina());
-        novaKnjiga.setGodinaIzdanja(cmd.getGodinaIzdanja());
+        Knjiga novaKnjiga = KnjigaMapper.INSTANCE.toKnjiga(cmd,noviId);
         novaKnjiga.setDostupnaKolicina(cmd.getUkupnaKolicina());
 
         knjigaData.add(novaKnjiga);
 
-        KnjigaInfo info = new KnjigaInfo();
-        info.setId(noviId);
-        info.setAutor(novaKnjiga.getAutor());
-        info.setIsbn(novaKnjiga.getIsbn());
-        info.setNaslov(novaKnjiga.getNaslov());
-        info.setZanr(novaKnjiga.getZanr());
-        info.setUkupnaKolicina(novaKnjiga.getUkupnaKolicina());
-        info.setGodinaIzdanja(novaKnjiga.getGodinaIzdanja());
-        info.setDostupnaKolicina(novaKnjiga.getUkupnaKolicina());
+        log.info("Knjiga kreirana sa ID: "+noviId);
+        return KnjigaMapper.INSTANCE.toKnjigaInfo(novaKnjiga);
+    }
 
+    public KnjigaInfo updateKnjiga(int id, AzurirajKnjiguCmd cmd){
+
+        KnjigaInfo info = new KnjigaInfo();
+
+        info.setId(id);
+
+        Knjiga k = knjigaData.getById(id);
+        knjigaPP.daLiKnjigaPostoji(k);
+
+        info.setIsbn(k.getIsbn());
+
+        if (cmd.getNaslov() != null)
+            info.setNaslov(cmd.getNaslov());
+
+        if (cmd.getAutor() != null)
+            info.setAutor(cmd.getAutor());
+
+        if (cmd.getZanr() != null)
+            info.setZanr(cmd.getZanr());
+
+        if (cmd.getGodinaIzdanja() != null)
+            info.setGodinaIzdanja(cmd.getGodinaIzdanja());
+
+        if (cmd.getUkupnaKolicina() != null && cmd.getUkupnaKolicina() > 0) {
+            info.setUkupnaKolicina(cmd.getUkupnaKolicina());
+            info.setDostupnaKolicina(cmd.getUkupnaKolicina());
+        }
+
+        log.info("Knjiga sa ID: "+ info.getId()+" azurirana!");
         return info;
     }
 
-    public Knjiga updateKnjiga(int id, AzurirajKnjiguCmd cmd){
-
-        Knjiga knjiga = knjigaData.getById(id);
-
-        if (knjiga == null)
-            return null;
-
-        if (cmd.getNaslov() != null)
-            knjiga.setNaslov(cmd.getNaslov());
-
-        if (cmd.getAutor() != null)
-            knjiga.setAutor(cmd.getAutor());
-
-        if (cmd.getZanr() != null)
-            knjiga.setZanr(cmd.getZanr());
-
-        if (cmd.getGodinaIzdanja() != null)
-            knjiga.setGodinaIzdanja(cmd.getGodinaIzdanja());
-
-        if (cmd.getUkupnaKolicina() != null && cmd.getUkupnaKolicina() > 0) {
-            knjiga.setUkupnaKolicina(cmd.getUkupnaKolicina());
-            knjiga.setDostupnaKolicina(cmd.getUkupnaKolicina());
-        }
-
-        return knjiga;
-    }
-
     public Knjiga deleteKnjiga(int id){
-        Knjiga postojeca = knjigaData.getById(id);
 
-        if (postojeca == null)
-            return null;
+        Knjiga k = knjigaData.getById(id);
+        knjigaPP.daLiKnjigaPostoji(k);
+
+        knjigaPP.knjigaJeZaduzena(k,zaduzenjeData.getAll());
 
         knjigaData.remove(id);
-        return postojeca;
+        log.info("Knjiga sa ID: "+ k.getId()+" obrisana!");
+        return k;
     }
 }
